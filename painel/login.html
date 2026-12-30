@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar no escritório</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23f0501e%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="painel.css">
+<style>
+  body.login { display: grid; grid-template-rows: 1fr; place-items: center; min-height: 100vh; overflow: auto; padding: 16px;
+    background: radial-gradient(120% 80% at 50% 0%, #2b140c 0%, var(--fundo) 60%); }
+  .cartao-login { width: min(380px, 100%); background: var(--painel-solido); border: 1px solid var(--borda); border-radius: 18px;
+    padding: 28px 24px; box-shadow: var(--sombra); display: grid; gap: 14px; }
+  .cartao-login h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+  .cartao-login p { margin: 0; color: var(--suave); font-size: 13px; }
+  .cartao-login label { display: grid; gap: 6px; font-size: 12.5px; color: var(--suave); }
+  .cartao-login input { font: inherit; font-size: 16px; color: var(--texto); background: var(--painel2); border: 1px solid var(--borda);
+    border-radius: 10px; padding: 11px 12px; }
+  .cartao-login input:focus { outline: 2px solid var(--laranja); outline-offset: 1px; }
+  .cartao-login button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 12px; cursor: pointer;
+    background: var(--laranja); color: #fff; }
+  .cartao-login button:disabled { opacity: .6; cursor: wait; }
+  .erro-login { color: var(--vermelho); font-size: 13px; min-height: 18px; }
+</style>
+</head>
+<body class="login">
+<form class="cartao-login" id="form">
+  <h1><span class="logo"><i></i><i></i><i></i></span>Escritório de agentes</h1>
+  <p>Entre com o e-mail e a senha que o dono do escritório te passou.</p>
+  <label>E-mail<input name="email" type="email" autocomplete="username" required autofocus></label>
+  <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+  <div class="erro-login" id="erro" role="alert"></div>
+  <button type="submit" id="entrar">Entrar</button>
+</form>
+<script src="login.js"></script>
+</body>
+</html>

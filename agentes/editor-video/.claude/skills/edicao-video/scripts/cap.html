@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Estilo da legenda. Troque cores/fontes por vídeo para cada um ter cara própria.
+   --faixa: cor da faixa do título (topo). --leg: cor da legenda. */
+:root{--faixa:#1E6B3A;--leg:#FFD400;--contorno:#000;--fonte:"Arial Black","Helvetica Neue",Arial,sans-serif}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#t{position:absolute;left:60px;right:60px;top:150px;background:var(--faixa);color:#fff;font:900 62px/1.15 var(--fonte);
+ text-transform:uppercase;text-align:center;padding:26px 30px 30px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#t:empty{display:none}
+#c{position:absolute;left:40px;right:40px;top:1300px;text-align:center;font:900 80px/1.12 var(--fonte);
+ text-transform:uppercase;color:var(--leg);-webkit-text-stroke:14px var(--contorno);paint-order:stroke fill;letter-spacing:.01em}
+</style></head><body><div id="t"></div><div id="c"></div>
+<script>window.show=(t,c)=>{document.getElementById('t').textContent=t;document.getElementById('c').textContent=c;return 1}</script></body></html>

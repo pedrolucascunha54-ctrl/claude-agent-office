@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório de Agentes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23f5b83d%22/%3E%3C/svg%3E">
+<style>
+:root {
+  --fundo: #0f1115; --painel: #161a21; --painel2: #1d222b; --borda: #2a313c;
+  --texto: #e8eaee; --suave: #8b94a3; --destaque: #f5b83d; --destaque-escuro: #3a2f14;
+  --verde: #3ecf8e; --vermelho: #ff6b6b; --amarelo: #f5b83d; --azul: #5aa9ff;
+  --dono: #2b3a55; --raio: 12px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--fundo); color: var(--texto); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: grid; grid-template-rows: auto 1fr; }
+
+header.topo { display: flex; align-items: center; gap: 24px; padding: 10px 18px; border-bottom: 1px solid var(--borda); background: var(--painel); }
+.marca { font-weight: 700; letter-spacing: .2px; white-space: nowrap; }
+.marca span { color: var(--destaque); }
+.limites { display: flex; gap: 18px; margin-left: auto; align-items: center; }
+.limite { min-width: 170px; font-size: 12px; color: var(--suave); }
+.limite .linha { display: flex; justify-content: space-between; }
+.barra { height: 6px; background: var(--painel2); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+.barra > i { display: block; height: 100%; width: 0; background: var(--verde); transition: width .4s; }
+.barra.alerta > i { background: var(--amarelo); } .barra.perigo > i { background: var(--vermelho); }
+.ocupados { font-size: 12px; color: var(--suave); white-space: nowrap; }
+
+main { display: grid; grid-template-columns: 280px 1fr; min-height: 0; }
+aside { border-right: 1px solid var(--borda); overflow-y: auto; padding: 12px; background: var(--painel); }
+aside h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--suave); margin: 14px 6px 6px; font-weight: 600; }
+.cartao { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid transparent; background: none; color: inherit; cursor: pointer; font: inherit; }
+.cartao:hover { background: var(--painel2); }
+.cartao.ativo { background: var(--painel2); border-color: var(--borda); }
+.cartao .nome { font-weight: 600; }
+.cartao .sub { font-size: 12px; color: var(--suave); }
+.bolinha { width: 10px; height: 10px; border-radius: 50%; background: #4a5260; }
+.bolinha.trabalhando { background: var(--verde); box-shadow: 0 0 0 0 rgba(62,207,142,.6); animation: pulso 1.4s infinite; }
+.bolinha.na-fila { background: var(--amarelo); }
+@keyframes pulso { 70% { box-shadow: 0 0 0 7px rgba(62,207,142,0); } 100% { box-shadow: 0 0 0 0 rgba(62,207,142,0); } }
+.selo { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--painel2); color: var(--suave); border: 1px solid var(--borda); }
+.naolidas { background: var(--destaque); color: #111; border: 0; font-weight: 700; }
+
+section.conversa { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+.cab { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--borda); flex-wrap: wrap; }
+.cab h1 { font-size: 18px; margin: 0; }
+.cab .desc { color: var(--suave); font-size: 13px; }
+.cab .acoes { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.contexto { font-size: 12px; color: var(--suave); min-width: 150px; }
+select, button.botao { background: var(--painel2); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+button.botao:hover { border-color: var(--suave); }
+button.botao:disabled { opacity: .4; cursor: default; }
+button.parar { color: var(--vermelho); }
+
+.mensagens { overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.vazio { margin: auto; text-align: center; color: var(--suave); max-width: 420px; }
+.msg { max-width: min(760px, 85%); padding: 10px 14px; border-radius: var(--raio); white-space: normal; word-wrap: break-word; overflow-wrap: anywhere; }
+.msg.dono { align-self: flex-end; background: var(--dono); border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.msg.agente { align-self: flex-start; background: var(--painel2); border: 1px solid var(--borda); border-bottom-left-radius: 4px; }
+.msg.passo { align-self: flex-start; padding: 0 4px; color: var(--suave); font-size: 12.5px; }
+.msg.passo::before { content: "› "; color: var(--destaque); }
+.msg.bloqueado { align-self: flex-start; background: var(--destaque-escuro); border: 1px solid var(--amarelo); color: #ffe2a3; font-size: 13.5px; }
+.msg.bloqueado b { color: var(--amarelo); }
+.msg.erro { align-self: flex-start; background: #3a1717; border: 1px solid var(--vermelho); color: #ffc9c9; font-size: 13.5px; }
+.msg.aviso { align-self: center; color: var(--suave); font-size: 12.5px; }
+.hora { display: block; font-size: 11px; color: var(--suave); margin-top: 4px; opacity: .7; }
+.msg p { margin: 0 0 8px; } .msg p:last-child { margin: 0; }
+.msg ul, .msg ol { margin: 4px 0 8px; padding-left: 22px; }
+.msg code { background: #0b0d11; padding: 1px 5px; border-radius: 5px; font: 13px ui-monospace, Menlo, monospace; }
+.msg pre { position: relative; background: #0b0d11; border: 1px solid var(--borda); padding: 10px 12px; border-radius: 8px; overflow-x: auto; margin: 6px 0; }
+.msg pre code { background: none; padding: 0; white-space: pre; }
+.msg pre button { position: absolute; top: 6px; right: 6px; font-size: 11px; padding: 2px 8px; }
+.msg a { color: var(--azul); }
+.msg h3 { font-size: 15px; margin: 8px 0 4px; }
+.digitando { align-self: flex-start; color: var(--suave); font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.digitando i { width: 6px; height: 6px; background: var(--verde); border-radius: 50%; animation: pulo 1s infinite; }
+.digitando i:nth-child(2) { animation-delay: .15s; } .digitando i:nth-child(3) { animation-delay: .3s; }
+@keyframes pulo { 50% { opacity: .2; transform: translateY(-3px); } }
+
+form.compor { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--borda); background: var(--painel); }
+textarea { flex: 1; resize: none; min-height: 46px; max-height: 220px; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: 12px; font: inherit; }
+textarea:focus { outline: none; border-color: var(--destaque); }
+button.enviar { background: var(--destaque); color: #111; border: 0; border-radius: 10px; padding: 0 20px; font-weight: 700; cursor: pointer; font-size: 15px; }
+.dica { font-size: 11px; color: var(--suave); padding: 0 20px 8px; background: var(--painel); }
+.offline { display: none; background: var(--vermelho); color: #111; text-align: center; font-size: 13px; padding: 4px; }
+body.desconectado .offline { display: block; }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--borda); display: flex; overflow-x: auto; padding: 8px; gap: 6px; }
+  aside h2 { display: none; }
+  .cartao { min-width: 160px; }
+  .limites { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">Escritório <span>de Agentes</span></div>
+  <div class="ocupados" id="ocupados"></div>
+  <div class="limites">
+    <div class="limite"><div class="linha"><span>Janela de 5h</span><b id="l5h">sem dado</b></div><div class="barra" id="b5h"><i></i></div><div id="r5h"></div></div>
+    <div class="limite"><div class="linha"><span>Semana</span><b id="lsem">sem dado</b></div><div class="barra" id="bsem"><i></i></div><div id="rsem"></div></div>
+  </div>
+</header>
+<main>
+  <aside id="lista"></aside>
+  <section class="conversa">
+    <div>
+      <div class="offline">Sem conexão com o escritório. Tentando de novo...</div>
+      <div class="cab">
+        <div><h1 id="titulo">...</h1><div class="desc" id="desc"></div></div>
+        <div class="acoes">
+          <div class="contexto"><div style="display:flex;justify-content:space-between"><span>Contexto</span><b id="ctxtxt">0%</b></div><div class="barra" id="ctxbar"><i></i></div></div>
+          <select id="modelo" title="Modelo deste agente">
+            <option value="haiku">Haiku (leve)</option>
+            <option value="sonnet">Sonnet (médio)</option>
+            <option value="opus">Opus (forte)</option>
+          </select>
+          <button class="botao parar" id="parar" type="button">Parar</button>
+          <button class="botao" id="nova" type="button">Nova conversa</button>
+        </div>
+      </div>
+    </div>
+    <div class="mensagens" id="mensagens"></div>
+    <div>
+      <form class="compor" id="form">
+        <textarea id="texto" rows="1" placeholder="Escreva pro agente..." autofocus></textarea>
+        <button class="enviar" type="submit">Enviar</button>
+      </form>
+      <div class="dica">Enter envia, Shift+Enter pula linha. Nada é publicado ou enviado sem você.</div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const estado = { agentes: [], atual: null, naoLidas: {}, mensagens: [] };
+
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function ler(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+function escapar(t) {
+  return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Markdown mínimo: escapa tudo primeiro e só depois aplica formatação segura.
+function markdown(texto) {
+  const blocos = [];
+  const t = escapar(texto).replace(/```[\w-]*\n?([\s\S]*?)```/g, (_, codigo) => {
+    blocos.push(codigo.replace(/\n$/, ''));
+    return '\u0000' + (blocos.length - 1) + '\u0000';
+  });
+  const saida = [];
+  let lista = null;
+  const fecharLista = () => { if (lista) { saida.push('</' + lista + '>'); lista = null; } };
+  for (const linha of t.split('\n')) {
+    const ul = linha.match(/^\s*[-*]\s+(.*)/);
+    const ol = linha.match(/^\s*\d+[.)]\s+(.*)/);
+    if (ul || ol) {
+      const tipo = ul ? 'ul' : 'ol';
+      if (lista !== tipo) { fecharLista(); saida.push('<' + tipo + '>'); lista = tipo; }
+      saida.push('<li>' + inline((ul || ol)[1]) + '</li>');
+      continue;
+    }
+    fecharLista();
+    const h = linha.match(/^#{1,6}\s+(.*)/);
+    if (h) saida.push('<h3>' + inline(h[1]) + '</h3>');
+    else if (linha.trim() !== '') saida.push('<p>' + inline(linha) + '</p>');
+  }
+  fecharLista();
+  return saida.join('').replace(/\u0000(\d+)\u0000/g, (_, i) =>
+    '<pre><button class="botao copiar" type="button">Copiar</button><code>' + blocos[i] + '</code></pre>');
+}
+
+function inline(t) {
+  return t
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+}
+
+function hora(iso) {
+  try { return new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
+}
+
+function elementoMensagem(m) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + m.de;
+  if (m.de === 'agente') div.innerHTML = markdown(m.texto) + '<span class="hora">' + hora(m.quando) + '</span>';
+  else if (m.de === 'bloqueado') div.innerHTML = '<b>Trava:</b> ' + escapar(m.texto);
+  else if (m.de === 'dono') { div.textContent = m.texto; div.insertAdjacentHTML('beforeend', '<span class="hora">' + hora(m.quando) + '</span>'); }
+  else div.textContent = m.texto;
+  return div;
+}
+
+function agenteAtual() { return estado.agentes.find((a) => a.id === estado.atual); }
+
+function desenharLista() {
+  const lista = $('#lista');
+  lista.innerHTML = '';
+  let setor = null;
+  for (const a of estado.agentes) {
+    if (a.setor !== setor) { setor = a.setor; lista.insertAdjacentHTML('beforeend', '<h2>' + escapar(setor) + '</h2>'); }
+    const b = document.createElement('button');
+    b.className = 'cartao' + (a.id === estado.atual ? ' ativo' : '');
+    b.type = 'button';
+    const n = estado.naoLidas[a.id] || 0;
+    b.innerHTML = '<span class="bolinha ' + a.status.replace(' ', '-') + '"></span>' +
+      '<span><div class="nome">' + escapar(a.nome) + '</div><div class="sub">' + escapar(a.status) + '</div></span>' +
+      (n ? '<span class="selo naolidas">' + n + '</span>' : '<span class="selo">' + escapar(a.modelo) + '</span>');
+    b.onclick = () => selecionar(a.id);
+    lista.appendChild(b);
+  }
+  const trabalhando = estado.agentes.filter((a) => a.status === 'trabalhando').length;
+  const fila = estado.agentes.filter((a) => a.status === 'na fila').length;
+  $('#ocupados').textContent = trabalhando + ' trabalhando' + (fila ? ', ' + fila + ' na fila' : '') + ' (máximo 4)';
+  const total = Object.values(estado.naoLidas).reduce((s, x) => s + x, 0);
+  document.title = (total ? '(' + total + ') ' : '') + 'Escritório de Agentes';
+}
+
+function desenharCabecalho() {
+  const a = agenteAtual();
+  if (!a) return;
+  $('#titulo').textContent = a.nome;
+  $('#desc').textContent = a.descricao;
+  $('#modelo').value = a.modelo;
+  $('#parar').disabled = a.status === 'parado';
+  $('#nova').disabled = a.status !== 'parado';
+  desenharContexto(a.contexto);
+}
+
+function desenharContexto(c) {
+  const pct = c && c.janela ? Math.min(100, Math.round((c.usados / c.janela) * 100)) : 0;
+  $('#ctxtxt').textContent = c && c.usados ? (c.janela ? pct + '%' : Math.round(c.usados / 1000) + 'k') : '0%';
+  pintarBarra($('#ctxbar'), pct);
+}
+
+function pintarBarra(el, pct) {
+  el.firstElementChild.style.width = pct + '%';
+  el.classList.toggle('alerta', pct >= 70 && pct < 90);
+  el.classList.toggle('perigo', pct >= 90);
+}
+
+function desenharLimites(l) {
+  const um = (j, idTxt, idBar, idRen) => {
+    if (!j || j.uso == null) return;
+    const pct = Math.round(j.uso * 100);
+    $(idTxt).textContent = pct + '%';
+    pintarBarra($(idBar), pct);
+    if (j.renova) $(idRen).textContent = 'renova ' + new Date(j.renova * 1000).toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  };
+  if (!l) return;
+  um(l.cincoHoras, '#l5h', '#b5h', '#r5h');
+  um(l.semana, '#lsem', '#bsem', '#rsem');
+}
+
+function desenharMensagens() {
+  const box = $('#mensagens');
+  box.innerHTML = '';
+  if (!estado.mensagens.length) {
+    const a = agenteAtual();
+    box.innerHTML = '<div class="vazio"><b>' + escapar(a ? a.nome : '') + '</b><br>' + escapar(a ? a.descricao : '') + '<br><br>Escreva embaixo pra começar.</div>';
+  }
+  for (const m of estado.mensagens) box.appendChild(elementoMensagem(m));
+  desenharDigitando();
+  box.scrollTop = box.scrollHeight;
+}
+
+function desenharDigitando() {
+  const box = $('#mensagens');
+  const velho = box.querySelector('.digitando');
+  if (velho) velho.remove();
+  const a = agenteAtual();
+  if (a && a.status !== 'parado') {
+    box.insertAdjacentHTML('beforeend', '<div class="digitando"><i></i><i></i><i></i>' + (a.status === 'na fila' ? 'na fila, esperando vaga' : 'trabalhando') + '</div>');
+  }
+}
+
+async function api(metodo, rota, corpo) {
+  const r = await fetch(rota, { method: metodo, headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || 'Erro ' + r.status);
+  return dados;
+}
+
+async function carregarAgentes() {
+  const d = await api('GET', '/api/agentes');
+  estado.agentes = d.agentes;
+  desenharLimites(d.limites);
+  if (!estado.atual || !agenteAtual()) estado.atual = (estado.agentes.find((a) => a.id === ler('agente')) || estado.agentes[0]).id;
+  desenharLista();
+  desenharCabecalho();
+}
+
+async function selecionar(id) {
+  estado.atual = id;
+  estado.naoLidas[id] = 0;
+  guardar('agente', id);
+  desenharLista();
+  desenharCabecalho();
+  estado.mensagens = await api('GET', '/api/agentes/' + id + '/mensagens');
+  desenharMensagens();
+  $('#texto').focus();
+}
+
+function aoEvento(e) {
+  if (e.tipo === 'limites') return desenharLimites(e.limites);
+  const idAgente = typeof e.agente === 'string' ? e.agente : e.agente && e.agente.id;
+  const a = estado.agentes.find((x) => x.id === idAgente);
+  if (!a) return;
+  if (e.tipo === 'agente') { Object.assign(a, e.agente); desenharLista(); if (a.id === estado.atual) desenharCabecalho(); return; }
+  if (e.tipo === 'status') {
+    a.status = e.status;
+    desenharLista();
+    if (a.id === estado.atual) { desenharCabecalho(); desenharDigitando(); }
+  }
+  if (e.tipo === 'contexto') { a.contexto = e.contexto; if (a.id === estado.atual) desenharContexto(a.contexto); }
+  if (e.tipo === 'mensagem') {
+    if (a.id === estado.atual) {
+      if (!estado.mensagens.length) $('#mensagens').innerHTML = '';
+      estado.mensagens.push(e.mensagem);
+      const box = $('#mensagens');
+      const perto = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+      box.appendChild(elementoMensagem(e.mensagem));
+      desenharDigitando();
+      if (perto || e.mensagem.de === 'dono') box.scrollTop = box.scrollHeight;
+    } else if (e.mensagem.de === 'agente' || e.mensagem.de === 'erro') {
+      estado.naoLidas[a.id] = (estado.naoLidas[a.id] || 0) + 1;
+      desenharLista();
+    }
+  }
+}
+
+function conectar() {
+  const fonte = new EventSource('/api/eventos');
+  fonte.onopen = () => {
+    document.body.classList.remove('desconectado');
+    carregarAgentes().then(() => selecionar(estado.atual)).catch((err) => console.error(err));
+  };
+  fonte.onerror = () => document.body.classList.add('desconectado');
+  fonte.onmessage = (m) => { try { aoEvento(JSON.parse(m.data)); } catch (err) { console.error(err); } };
+}
+
+$('#form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const campo = $('#texto');
+  const texto = campo.value.trim();
+  if (!texto) return;
+  campo.value = '';
+  ajustarAltura();
+  try { await api('POST', '/api/agentes/' + estado.atual + '/mensagem', { texto }); }
+  catch (err) { campo.value = texto; alert(err.message); }
+};
+
+$('#texto').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $('#form').requestSubmit(); }
+});
+function ajustarAltura() { const t = $('#texto'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 220) + 'px'; }
+$('#texto').addEventListener('input', ajustarAltura);
+
+$('#parar').onclick = () => api('POST', '/api/agentes/' + estado.atual + '/parar').catch((e) => alert(e.message));
+$('#nova').onclick = () => {
+  if (!confirm('Começar uma conversa nova com este agente? Ele esquece esta conversa (o histórico continua na tela).')) return;
+  api('POST', '/api/agentes/' + estado.atual + '/nova-conversa').catch((e) => alert(e.message));
+};
+$('#modelo').onchange = (ev) => api('POST', '/api/agentes/' + estado.atual + '/modelo', { modelo: ev.target.value }).catch((e) => alert(e.message));
+
+$('#mensagens').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button.copiar');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copiado'; setTimeout(() => (b.textContent = 'Copiar'), 1500); }
+  catch { b.textContent = 'Não deu'; }
+});
+
+conectar();
+</script>
+</body>
+</html>

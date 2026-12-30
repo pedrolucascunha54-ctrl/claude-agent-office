@@ -1,0 +1,9 @@
+{
+  "nome": "Escritório da (nome da sua agência)",
+  "anthropicKey": "sk-ant-... (deixe vazio \"\" pra usar o login do plano Claude desta máquina)",
+  "gemini": {
+    "chave": "(opcional) chave do Google AI Studio com faturamento ligado, pra gerar imagens",
+    "modelo": "gemini-3.1-flash-image",
+    "limiteDia": 30
+  }
+}

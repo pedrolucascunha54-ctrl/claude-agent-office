@@ -1,0 +1,9 @@
+{
+  "name": "edicao-video-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "msedge-tts": "^2.1.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "setores": [
+    {
+      "nome": "Recepção",
+      "papeis": [
+        {
+          "papel": "Chefe",
+          "id": "chefe",
+          "sala": true
+        }
+      ]
+    },
+    {
+      "nome": "Conteúdo",
+      "papeis": [
+        {
+          "papel": "CopyWriter",
+          "id": "copywriter"
+        },
+        {
+          "papel": "Editor de Vídeo",
+          "id": "editor-video"
+        }
+      ]
+    },
+    {
+      "nome": "Tráfego",
+      "papeis": [
+        {
+          "papel": "Gestor de Tráfego",
+          "id": "trafego"
+        }
+      ]
+    },
+    {
+      "nome": "Comercial",
+      "papeis": [
+        {
+          "papel": "SDR",
+          "id": "sdr"
+        }
+      ]
+    },
+    {
+      "nome": "Sites e Google",
+      "papeis": [
+        {
+          "papel": "Construtor de Sites",
+          "id": "sites"
+        }
+      ]
+    },
+    {
+      "nome": "Automação",
+      "papeis": [
+        {
+          "papel": "Construtor de Automação",
+          "id": "automacao"
+        }
+      ]
+    }
+  ]
+}

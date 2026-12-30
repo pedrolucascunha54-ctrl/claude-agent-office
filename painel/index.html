@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escritório</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23f0501e%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><span class="logo"><i></i><i></i><i></i></span><span id="nomeLoja">Escritório</span></div>
+  <div class="ocupacao" id="ocupacao"></div>
+  <div class="espaco"></div>
+  <button type="button" class="recados-btn" id="gastoBtn" title="Quanto cada agente gastou do plano"><span>Gasto</span></button>
+  <button type="button" class="recados-btn" id="recadosBtn" title="Recados dos agentes"><span>Recados</span><b id="nRecados" hidden>0</b></button>
+  <button type="button" class="aguardando zero" id="aguardando" title="Pedidos de aprovação esperando seu clique">
+    <span class="sino"></span><b id="nAguardando">0</b> aguardando você
+  </button>
+  <button type="button" class="recados-btn" id="equipeBtn" title="Quem tem acesso ao escritório" hidden><span>Equipe</span></button>
+  <div class="relogio" id="relogio"></div>
+  <span class="quem" id="quem"></span>
+  <button type="button" class="link sair" id="sairBtn">Sair</button>
+  <a class="link" href="/chat.html" title="Abre o chat simples, caso o painel dê problema">Chat simples</a>
+</header>
+<div class="offline">Sem conexão com o escritório. Tentando de novo...</div>
+
+<main class="grade">
+  <aside class="lateral esq">
+    <div class="titulo-col"><h2>Agentes</h2><span id="contAgentes"></span></div>
+    <div id="cartoes" class="cartoes"></div>
+    <p class="nota">O botão Gasto mostra quanto cada agente custou no Claude (preço de tabela da Anthropic).</p>
+  </aside>
+
+  <section class="centro">
+    <div class="palco" id="palco">
+      <div class="legenda">
+        <span><i style="background:#3ecf8e"></i>Trabalhando</span>
+        <span><i style="background:#f5b83d"></i>Na fila</span>
+        <span><i style="background:#6b7280"></i>Parado</span>
+        <span class="dica">Arraste pra mover, roda pra aproximar, dois cliques pra voltar</span>
+      </div>
+      <div class="aviso" id="aviso" hidden></div>
+    </div>
+
+    <section class="chat" id="chat">
+      <div class="chat-cab">
+        <span class="avatar" id="chatAvatar"></span>
+        <div class="chat-quem"><h1 id="chatNome">...</h1><div class="chat-desc" id="chatDesc"></div></div>
+        <div class="chat-acoes">
+          <div class="mini-ctx" title="Quanto da memória da conversa já foi usado">
+            <div class="linha"><span>Contexto</span><b id="ctxTxt">0%</b></div>
+            <div class="barra" id="ctxBar"><i></i></div>
+          </div>
+          <select id="modelo" title="Modelo deste agente">
+            <option value="haiku">Haiku (leve)</option>
+            <option value="sonnet">Sonnet (médio)</option>
+            <option value="opus">Opus (forte)</option>
+          </select>
+          <button class="botao parar" id="parar" type="button">Parar</button>
+          <button class="botao" id="nova" type="button">Nova conversa</button>
+          <button class="botao icone" id="recolher" type="button" title="Esconder ou mostrar o chat">▾</button>
+        </div>
+      </div>
+      <div class="mensagens" id="mensagens"></div>
+      <form class="compor" id="form">
+        <div class="anexos" id="anexos"></div>
+        <textarea id="texto" rows="1" placeholder="Escreva pro agente... (Enter envia, cole um print com Cmd+V)"></textarea>
+        <input type="file" id="arquivo" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        <button class="anexar" type="button" id="anexar" title="Anexar imagem">📎</button>
+        <button class="enviar" type="submit">Enviar</button>
+      </form>
+    </section>
+  </section>
+
+  <aside class="lateral dir">
+    <div class="titulo-col"><h2>Setores</h2><span id="contVagas"></span></div>
+    <div id="setores" class="setores"></div>
+  </aside>
+</main>
+<div class="modal" id="modal" hidden>
+  <div class="janela" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <div class="janela-cab"><h2 id="modalTitulo"></h2><button type="button" class="botao icone" id="fecharModal" title="Fechar">✕</button></div>
+    <div class="janela-corpo" id="modalCorpo"></div>
+  </div>
+</div>
+<script type="module" src="painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Modelo de vídeo motion 1080x1920. Renderize com: node render.mjs modelo-motion.html --stills=0.5,3,7 -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<!-- Narração sincronizada (opcional): <script src="palavras.js"></script> define window.WORDS e window.DUR (gerado pelo align.py) -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;800&display=swap');
+  :root { --bg:#0d0d12; --ink:#f4f1ea; --acc:#ffb020; }
+  html,body { margin:0; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:Inter, sans-serif; }
+  .cena { position:absolute; inset:0; display:none; }   /* esconda cenas com display, não visibility */
+  .titulo { position:absolute; left:80px; right:80px; top:640px; font:400 150px/0.95 Anton, sans-serif; text-transform:uppercase; }
+  .titulo .w { display:inline-block; margin-right:.22em; } /* palavras em spans, sem nós de espaço entre elas */
+  .acc { color:var(--acc); }
+  .sub { position:absolute; left:80px; right:80px; top:1120px; font:500 52px/1.3 Inter, sans-serif; opacity:.85; }
+  .cta { position:absolute; left:80px; right:80px; top:760px; text-align:center; font:800 96px/1.05 Inter, sans-serif; }
+  .cta b { display:inline-block; background:var(--acc); color:#111; padding:10px 34px; margin-top:24px; border-radius:18px; }
+  #leg { position:absolute; left:60px; right:60px; top:1360px; text-align:center; font:800 70px/1.1 Inter, sans-serif; }
+</style></head>
+<body>
+  <section class="cena" id="c1">
+    <div class="titulo"><span class="w">Seu</span><span class="w">site</span><span class="w acc">vende</span><span class="w">sozinho?</span></div>
+    <div class="sub">Gancho forte nos primeiros 1,5 segundos.</div>
+  </section>
+  <section class="cena" id="c2">
+    <div class="titulo"><span class="w">Uma</span><span class="w acc">ideia</span><span class="w">por</span><span class="w">cena</span></div>
+  </section>
+  <section class="cena" id="c3">
+    <div class="cta">Comente<br><b>SITE</b></div>
+  </section>
+  <div id="leg"></div>
+
+<script>
+const DUR = window.DUR || 9;              // duração total em segundos
+const tl = gsap.timeline({ paused: true });
+const show = (id, at, until) => {          // liga/desliga a cena por display
+  tl.set(id, { display: 'block' }, at); if (until != null) tl.set(id, { display: 'none' }, until);
+};
+
+// Cena 1: palavras entram uma a uma
+show('#c1', 0, 3);
+tl.from('#c1 .w', { y: 120, opacity: 0, duration: .5, ease: 'back.out(1.6)', stagger: .12 }, 0.1);
+tl.from('#c1 .sub', { opacity: 0, y: 30, duration: .4 }, 0.9);
+tl.to('#c1', { opacity: 0, duration: .25 }, 2.75);
+
+// Cena 2
+show('#c2', 3, 6);
+tl.from('#c2 .w', { scale: .6, opacity: 0, duration: .45, ease: 'power3.out', stagger: .1 }, 3.05);
+
+// Cena 3: CTA
+show('#c3', 6);
+tl.from('#c3 .cta', { scale: .85, opacity: 0, duration: .5, ease: 'back.out(2)' }, 6.05);
+tl.to('#c3 b', { scale: 1.08, duration: .35, yoyo: true, repeat: 5, ease: 'sine.inOut' }, 6.8);
+
+// Legenda da narração (se houver window.WORDS): blocos de até 3 palavras
+const W = window.WORDS || [];
+const blocos = []; let cur = [];
+W.forEach((w, i) => { cur.push(w); if (cur.length >= 3 || /[.,!?]$/.test(w.w) || i === W.length - 1) { blocos.push(cur); cur = []; } });
+function legenda(t) {
+  const b = blocos.find((b, k) => t >= b[0].s - .05 && t < (blocos[k + 1] ? blocos[k + 1][0].s - .05 : b[b.length - 1].e + .6));
+  document.getElementById('leg').innerHTML = b ? b.map((w) => `<span style="color:${t >= w.s ? 'var(--acc)' : 'inherit'}">${w.w}</span>`).join(' ') : '';
+}
+
+// Contrato com o render.mjs: duração + seek determinístico. __seek NÃO pode retornar a timeline.
+window.__ready = (async () => { await document.fonts.ready; return DUR; })();
+window.__seek = (t) => { tl.seek(t, false); legenda(t); };
+</script>
+</body></html>
